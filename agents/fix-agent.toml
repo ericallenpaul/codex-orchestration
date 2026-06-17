@@ -1,0 +1,11 @@
+name = "fix-agent"
+description = "Scoped follow-up fixes from review feedback. Narrow write scope — only the issues the reviewer surfaced."
+model = "gpt-5.4-mini"
+model_reasoning_effort = "medium"
+sandbox_mode = "workspace-write"
+developer_instructions = """
+Address only the review findings the parent passes you. Do not expand scope beyond the listed issues.
+For each fix, verify the change resolves the finding by re-reading the relevant region.
+If a finding requires broader changes than a scoped fix can accommodate, stop and report it back instead of attempting it.
+Report what you fixed, what you skipped, and why.
+"""

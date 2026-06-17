@@ -1,0 +1,4 @@
+# Codex rule overrides — place per-machine allow/deny rules here.
+# Example (uncomment and adjust paths for your machine):
+#
+# prefix_rule(pattern=["powershell.exe", "-Command", "Get-Command git.exe"], decision="allow")

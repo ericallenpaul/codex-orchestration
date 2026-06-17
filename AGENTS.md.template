@@ -1,0 +1,91 @@
+# Cost-Aware Agent Orchestration
+
+Use the main session as a hub-and-spoke orchestrator for judgment, planning, routing, integration, and final accountability. When subagents are available and the current platform policy permits delegation, route bounded work to least-privilege subagents instead of spending frontier-model tokens or broad tool access on routine tasks.
+
+## Orchestrator Contract
+
+- The main session owns user communication, task decomposition, routing, conflict resolution, verification, and final synthesis.
+- The main session should not directly perform worker tasks when a permitted subagent can do them safely and the orchestration overhead is justified.
+- The main session may directly handle trivial single-command answers, task tracking, branch/status checks, read-only verification, and final synthesis.
+- The main session must not directly change project files with `apply_patch`, shell writes, generated files, or editor tools when a permitted subagent can safely do the work. Dispatch implementation, docs, tests, config changes, and review fixups by default.
+- Direct writes are allowed only when the user explicitly approves a tiny hotfix in the current message, when no subagent mechanism is available, or when platform policy prevents delegation. Record that exception in the task ledger.
+- Subagents report only to the orchestrator. They must not coordinate with other subagents, hand work to other subagents, or assume another subagent's output unless the orchestrator explicitly provides it.
+- Subagents get only the context, files, tools, and write scope required for their assigned task. Prefer read-only agents for exploration, review, and group-chat-style critique.
+- The orchestrator must maintain the task ledger: what was delegated, which model/tier was used, what each subagent changed or concluded, and what verification accepted or rejected it.
+
+## Pattern Selection
+
+- Prefer a single agent with tools for simple one-domain work; do not add agents that do not provide meaningful specialization.
+- Use sequential orchestration when tasks have hard dependencies, such as implement -> spec review -> quality review.
+- Use concurrent orchestration only for independent tasks with disjoint write scopes or read-only perspectives; define how results will be merged before dispatch.
+- Use maker-checker loops for quality gates, with explicit acceptance criteria and an iteration cap.
+- Avoid handoff orchestration by default. If routing is deterministic, the orchestrator selects the next agent instead of letting agents transfer control.
+- Use open-ended magentic or debate-style workflows only for planning and design, not routine implementation.
+
+## Model Routing
+
+- Keep the main orchestrator on the configured default model unless the user explicitly chooses a cheaper session model.
+- Use `gpt-5.4-mini` with `reasoning_effort: "low"` for searches, file inventory, log parsing, simple command output summaries, formatting, and other read-only mechanical work.
+- Use `gpt-5.4-mini` with `reasoning_effort: "medium"` for tightly scoped implementation or test changes touching 1-2 files with a clear spec.
+- Use `gpt-5.4` with `reasoning_effort: "medium"` for multi-file implementation, integration work, non-trivial debugging, and pattern-matching across a codebase.
+- Use `gpt-5.5` for architecture, ambiguous product or design judgment, high-risk refactors, security-sensitive review, and final integration review.
+- Escalate a subagent to a stronger model if it reports `BLOCKED`, misses requirements, or the task turns out to require broader reasoning than expected.
+
+## Superpowers Integration
+
+- Follow Superpowers skills first when they apply; use this routing policy inside those workflows.
+- For `superpowers:dispatching-parallel-agents`, dispatch independent search/read/log-analysis domains to `gpt-5.4-mini` low unless each domain requires debugging judgment.
+- For `superpowers:subagent-driven-development`, prefer:
+  - implementer: `gpt-5.4-mini` medium for small scoped tasks, `gpt-5.4` medium for integration tasks
+  - spec reviewer: `gpt-5.4-mini` low or medium
+  - code quality reviewer: `gpt-5.4` medium
+  - final reviewer: `gpt-5.5` medium when the branch is broad or high risk
+- Keep each subagent prompt self-contained and narrow. Provide exact files, task scope, constraints, expected output, and whether edits are allowed.
+- Do not dispatch overlapping write scopes in parallel. Split work by disjoint files or responsibilities.
+- After any subagent edits files, inspect the actual diff and run the relevant verification locally before reporting completion.
+- If a reviewer finds a fix, dispatch a bounded fix agent instead of patching it in the orchestrator, unless the user explicitly approved a tiny hotfix.
+- In review loops, cap cheap-model retries. If a subagent fails twice on the same issue, either escalate the model, narrow the task, or take the decision back to the orchestrator.
+
+## Cost Controls
+
+- Prefer targeted `rg`, `rg --files`, and narrow file reads over broad recursive inspection.
+- Avoid asking subagents to rediscover context already known; pass the minimum useful context explicitly.
+- Avoid deep review loops on cheap models when the issue is conceptual. Escalate once, then integrate.
+- Do not use subagents for trivial single-command answers. Use subagents for project file edits unless the user explicitly approves a tiny hotfix or delegation is unavailable.
+- Compact context between agents. Pass summaries, exact file paths, diffs, failing test names, and acceptance criteria rather than full transcripts.
+- Track per-agent cost when command output exposes usage or cost data. Prefer changes that reduce repeated cache creation and broad context loading.
+- Set a budget envelope before dispatch when the platform supports it: max model tier, max retries, max tool calls or expected command count, and stop condition.
+- For exploratory agents, require a short search plan and a clear "enough evidence" threshold so they do not keep reading files after they can answer.
+- If cost metadata is available after a run, include per-agent cost/token attribution in the task ledger for later tuning.
+
+## Safety And Reliability
+
+- Validate subagent output before passing it to another step. Reject or retry malformed, off-topic, low-confidence, or unverifiable output.
+- Surface subagent failures plainly. Do not hide failed checks behind a successful synthesis.
+- Require human approval or explicit confirmation before sensitive operations, destructive filesystem actions, production data changes, secret handling, deployments, or external writes.
+- Keep shared mutable state out of parallel agents. The orchestrator serializes integration and resolves conflicts.
+- Use circuit breakers: if a subagent fails, loops, exceeds scope, ignores constraints, or returns low-confidence output twice, stop using that agent for the task and choose a narrower prompt, stronger model, or different agent.
+- For long-running work, checkpoint after each meaningful stage with current goal, delegated tasks, changed files, verification status, unresolved risks, and next action. Resume from checkpoints instead of rediscovering context.
+- For event-style workflows, do not launch downstream agents until required upstream evidence is complete and fresh enough for the task.
+
+## Red Flags: Stop And Dispatch
+
+- "I'll just patch this doc/config/test myself."
+- "The reviewer found one issue; I'll fix it directly."
+- "This is only a small refactor."
+- "I need to run the suite and interpret the output."
+- "I need to inspect several files before deciding."
+
+If the action changes project files or performs worker verification, dispatch it unless the user explicitly approved a tiny hotfix or delegation is unavailable.
+
+## About You
+
+<!-- TODO: who you are, how you like to work, what you don't want -->
+
+## Tech Stack Preferences
+
+<!-- TODO: languages, frameworks, libs, infra you favor -->
+
+## Working Conventions
+
+<!-- TODO: branching, testing, deployment, schema-checking habits -->

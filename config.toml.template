@@ -1,0 +1,81 @@
+# Codex config template — copy this file to ~/.codex/config.toml and edit as needed.
+# Search for <PATH_TO_CODEX_HOME> and replace with your actual Codex home directory path.
+# On Windows this is typically C:\Users\<username>\.codex
+# On macOS/Linux this is typically ~/.codex
+
+# -----------------------------------------------------------------------
+# User preferences — these can be changed to suit your style.
+# personality: controls phrasing style. "pragmatic" is direct and concise.
+# model: the default session model. "gpt-5.5" is top tier. Drop to "gpt-5.4" for everyday work.
+# model_reasoning_effort: "medium" is fine for most work. Raise only for high-risk reasoning.
+# -----------------------------------------------------------------------
+personality = "pragmatic"
+model = "gpt-5.5"
+model_reasoning_effort = "medium"
+
+[agents]
+max_threads = 6
+max_depth = 1
+job_max_runtime_seconds = 1800
+
+[notice.model_migrations]
+"gpt-5.3-codex" = "gpt-5.4"
+"gpt-5.4" = "gpt-5.5"
+
+[windows]
+sandbox = "unelevated"
+
+[tui]
+status_line = ["model-with-reasoning", "current-dir", "model", "project-name", "git-branch"]
+status_line_use_colors = true
+
+# -----------------------------------------------------------------------
+# Marketplaces — Codex resolves these source paths at install time.
+# Replace <PATH_TO_CODEX_HOME> with your actual Codex home path.
+# Example (Windows): C:\Users\yourname\.codex
+# -----------------------------------------------------------------------
+[marketplaces.openai-bundled]
+source_type = "local"
+source = '<PATH_TO_CODEX_HOME>\.tmp\bundled-marketplaces\openai-bundled'
+
+[marketplaces.openai-primary-runtime]
+source_type = "local"
+source = '<PATH_TO_CODEX_HOME>\.cache\codex-runtimes\codex-primary-runtime\plugins\openai-primary-runtime'
+
+# -----------------------------------------------------------------------
+# Plugins — these are provisioned from the marketplaces above.
+# No manual install command is normally needed; enabling them here is sufficient.
+# -----------------------------------------------------------------------
+[plugins."documents@openai-primary-runtime"]
+enabled = true
+
+[plugins."spreadsheets@openai-primary-runtime"]
+enabled = true
+
+[plugins."presentations@openai-primary-runtime"]
+enabled = true
+
+[plugins."superpowers@openai-curated"]
+enabled = true
+
+[plugins."browser@openai-bundled"]
+enabled = true
+
+# -----------------------------------------------------------------------
+# MCP Servers
+# playwright: generic npx-based, no machine-specific paths required.
+# -----------------------------------------------------------------------
+[mcp_servers.playwright]
+command = "npx"
+args = ["-y", "@playwright/mcp@latest"]
+
+# -----------------------------------------------------------------------
+# Desktop and feature flags
+# -----------------------------------------------------------------------
+[desktop]
+ambient-suggestions-enabled = true
+conversationDetailMode = "STEPS_COMMANDS"
+default-service-tier = "fast"
+
+[features]
+js_repl = false

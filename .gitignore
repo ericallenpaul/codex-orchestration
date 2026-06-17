@@ -1,0 +1,35 @@
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editors / IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Node (in case anyone runs the hook script with deps)
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# Local environment / secrets
+.env
+.env.local
+.env.*.local
+
+# Logs
+logs/
+*.log
+
+# Codex local state (if someone clones and uses Codex in this repo)
+.codex/
+AGENTS.local.md
+
+# Local copies of the templates (so a user can rename and customize without committing back)
+AGENTS.md
+config.toml
